@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "56984326454",
+    "project_id": "ecofortis-76e1d",
+    "storage_bucket": "ecofortis-76e1d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:56984326454:android:b21881c2817ea85858a397",
+        "android_client_info": {
+          "package_name": "com.example.ecofotis_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4Miv6TYPst9fuS5gv1y6RkQI6vWlDVQI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
