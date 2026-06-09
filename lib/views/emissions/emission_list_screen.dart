@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/emission_service.dart';
 import 'edit_emission_screen.dart';
 
 class EmissionListScreen extends StatelessWidget {
@@ -12,29 +14,34 @@ class EmissionListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
+    final user =
+        FirebaseAuth.instance.currentUser;
+
     return Scaffold(
 
       appBar: AppBar(
 
         title: const Text(
-          "Emissões registradas",
+          "Emissões",
         ),
 
       ),
 
       body: StreamBuilder<QuerySnapshot>(
 
-        stream: FirebaseFirestore.instance
+        stream:
+        FirebaseFirestore.instance
             .collection("emissions")
-            .orderBy(
-              "createdAt",
-              descending: true,
+            .where(
+              "userId",
+              isEqualTo: user!.uid,
             )
             .snapshots(),
 
-        builder: (context, snapshot) {
+        builder: (context,snapshot){
 
-          if(snapshot.connectionState ==
+          if(snapshot.connectionState
+              ==
               ConnectionState.waiting){
 
             return const Center(
@@ -50,7 +57,13 @@ class EmissionListScreen extends StatelessWidget {
             return const Center(
 
               child: Text(
-                "Nenhuma emissão registrada",
+
+                "Nenhuma emissão cadastrada",
+
+                style: TextStyle(
+                  fontSize:18,
+                ),
+
               ),
 
             );
@@ -75,148 +88,92 @@ class EmissionListScreen extends StatelessWidget {
 
                 margin:
                 const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 8,
+                  horizontal:15,
+                  vertical:8,
                 ),
 
-                elevation: 3,
+                child: ListTile(
 
-                child: Padding(
+                  title: Text(
 
-                  padding:
-                  const EdgeInsets.all(
-                      15),
+                    "Energia: ${data["energia"]} kWh",
 
-                  child: Column(
+                  ),
+
+                  subtitle: Column(
 
                     crossAxisAlignment:
                     CrossAxisAlignment.start,
 
-                    children: [
+                    children:[
 
-                      const Text(
+                      Text(
+                        "Combustível: ${data["combustivel"]}",
+                      ),
 
-                        "Dados da Empresa",
+                      Text(
+                        "Produção: ${data["producao"]}",
+                      ),
 
-                        style: TextStyle(
+                      Text(
+                        "Resíduos: ${data["residuos"]}",
+                      ),
 
-                          fontSize: 18,
+                    ],
 
-                          fontWeight:
-                          FontWeight.bold,
+                  ),
 
+                  trailing: Row(
+
+                    mainAxisSize:
+                    MainAxisSize.min,
+
+                    children:[
+
+                      IconButton(
+
+                        icon: const Icon(
+                          Icons.edit,
                         ),
 
-                      ),
+                        onPressed:(){
 
-                      const SizedBox(
-                        height:15,
-                      ),
+                          Navigator.push(
 
-                      Text(
-                        "⚡ Energia: ${data["energia"]} kWh",
-                      ),
+                            context,
 
-                      Text(
-                        "⛽ Combustível: ${data["combustivel"]}",
-                      ),
+                            MaterialPageRoute(
 
-                      Text(
-                        "🛢 Quantidade: ${data["quantidadeCombustivel"]} L",
-                      ),
+                              builder:(_)=>
 
-                      Text(
-                        "🏭 Produção: ${data["producao"]} un.",
-                      ),
+                              EditEmissionScreen(
+                                documentId:
+                                data.id,
+                              ),
 
-                      Text(
-                        "🗑 Resíduos: ${data["residuos"]} kg",
-                      ),
-
-                      const SizedBox(
-                        height:15,
-                      ),
-
-                      Row(
-
-                        mainAxisAlignment:
-                        MainAxisAlignment.end,
-
-                        children: [
-
-                          IconButton(
-
-                            icon: const Icon(
-                              Icons.edit,
-                              color: Colors.blue,
                             ),
 
-                            onPressed: () {
+                          );
 
-                              Navigator.push(
+                        },
 
-                                context,
+                      ),
 
-                                MaterialPageRoute(
+                      IconButton(
 
-                                  builder: (_) =>
-                                      EditEmissionScreen(
+                        icon: const Icon(
+                          Icons.delete,
+                        ),
 
-                                        id: data.id,
+                        onPressed:(){
 
-                                        energia:
-                                        data["energia"]
-                                            .toDouble(),
+                          EmissionService()
+                              .deleteEmission(
+                              data.id);
 
-                                        quantidadeCombustivel:
-                                        data["quantidadeCombustivel"]
-                                            .toDouble(),
+                        },
 
-                                        combustivel:
-                                        data["combustivel"],
-
-                                        producao:
-                                        data["producao"]
-                                            .toDouble(),
-
-                                        residuos:
-                                        data["residuos"]
-                                            .toDouble(),
-
-                                      ),
-
-                                ),
-
-                              );
-
-                            },
-
-                          ),
-
-                          IconButton(
-
-                            icon: const Icon(
-                              Icons.delete,
-                              color: Colors.red,
-                            ),
-
-                            onPressed: () async {
-
-                              await FirebaseFirestore
-                                  .instance
-                                  .collection(
-                                  "emissions")
-                                  .doc(
-                                  data.id)
-                                  .delete();
-
-                            },
-
-                          ),
-
-                        ],
-
-                      )
+                      ),
 
                     ],
 

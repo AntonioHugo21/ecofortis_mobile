@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
@@ -12,9 +13,7 @@ import '../profile/profile_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
 
-  DashboardScreen({
-    super.key,
-  });
+  DashboardScreen({super.key});
 
   final CalculationService calculation =
       CalculationService();
@@ -24,6 +23,9 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    final user =
+        FirebaseAuth.instance.currentUser;
 
     return Scaffold(
 
@@ -43,8 +45,7 @@ class DashboardScreen extends StatelessWidget {
 
           style: TextStyle(
 
-            color:
-            Color(0xFF1E293B),
+            color: Color(0xFF1E293B),
 
             fontWeight:
             FontWeight.bold,
@@ -123,12 +124,17 @@ class DashboardScreen extends StatelessWidget {
 
       body: StreamBuilder<QuerySnapshot>(
 
-        stream: FirebaseFirestore
-            .instance
+        stream:
+        FirebaseFirestore.instance
             .collection("emissions")
+            .where(
+              "userId",
+              isEqualTo: user!.uid,
+            )
             .snapshots(),
 
-        builder:(context,snapshot){
+        builder:
+            (context,snapshot){
 
           double energiaTotal = 0;
           double combustivelTotal = 0;
@@ -153,10 +159,12 @@ class DashboardScreen extends StatelessWidget {
                   .toDouble();
 
               String combustivel =
-              doc["combustivel"];
+                  doc["combustivel"];
 
               double litros =
-              (doc["quantidadeCombustivel"] ?? 0)
+              (doc[
+              "quantidadeCombustivel"]
+              ?? 0)
                   .toDouble();
 
               double producao =
@@ -167,17 +175,13 @@ class DashboardScreen extends StatelessWidget {
               (doc["residuos"] ?? 0)
                   .toDouble();
 
-              energiaTotal +=
-                  energia;
+              energiaTotal += energia;
 
-              combustivelTotal +=
-                  litros;
+              combustivelTotal += litros;
 
-              producaoTotal +=
-                  producao;
+              producaoTotal += producao;
 
-              residuosTotal +=
-                  residuos;
+              residuosTotal += residuos;
 
               co2Total +=
                   calculation.totalCO2(
@@ -210,26 +214,16 @@ class DashboardScreen extends StatelessWidget {
 
             child: Column(
 
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
-
               children:[
 
-                const Text(
+                dashboardCard(
 
-                  "Resumo Ambiental",
+                  "CO₂ Total",
 
-                  style: TextStyle(
+                  "${co2Total.toStringAsFixed(2)} kg",
 
-                    fontSize:24,
-
-                    fontWeight:
-                    FontWeight.bold,
-
-                    color:
-                    Color(0xFF1E293B),
-
-                  ),
+                  const Color(
+                      0xFFA7D97B),
 
                 ),
 
@@ -237,47 +231,14 @@ class DashboardScreen extends StatelessWidget {
                   height:20,
                 ),
 
-                Row(
+                dashboardCard(
 
-                  children:[
+                  "Energia",
 
-                    Expanded(
+                  "${energiaTotal.toStringAsFixed(0)} kWh",
 
-                      child:
-                      dashboardCard(
-
-                        "CO₂ Total",
-
-                        "${co2Total.toStringAsFixed(2)} kg",
-
-                        const Color(
-                            0xFFA7D97B),
-
-                      ),
-
-                    ),
-
-                    const SizedBox(
-                      width:15,
-                    ),
-
-                    Expanded(
-
-                      child:
-                      dashboardCard(
-
-                        "Energia",
-
-                        "${energiaTotal.toStringAsFixed(0)} kWh",
-
-                        const Color(
-                            0xFF1E293B),
-
-                      ),
-
-                    ),
-
-                  ],
+                  const Color(
+                      0xFF1E293B),
 
                 ),
 
@@ -288,7 +249,8 @@ class DashboardScreen extends StatelessWidget {
                 Container(
 
                   padding:
-                  const EdgeInsets.all(20),
+                  const EdgeInsets.all(
+                      20),
 
                   decoration:
                   BoxDecoration(
@@ -459,8 +421,12 @@ Color cor){
 
   return Container(
 
+    width:
+    double.infinity,
+
     padding:
-    const EdgeInsets.all(20),
+    const EdgeInsets.all(
+        20),
 
     decoration:
     BoxDecoration(
@@ -468,7 +434,8 @@ Color cor){
       color:cor,
 
       borderRadius:
-      BorderRadius.circular(20),
+      BorderRadius.circular(
+          20),
 
     ),
 
@@ -486,7 +453,8 @@ Color cor){
 
             color:
             cor ==
-            const Color(0xFF1E293B)
+            const Color(
+                0xFF1E293B)
                 ? Colors.white
                 : Colors.black,
 
@@ -511,7 +479,8 @@ Color cor){
 
             color:
             cor ==
-            const Color(0xFF1E293B)
+            const Color(
+                0xFF1E293B)
                 ? Colors.white
                 : Colors.black,
 

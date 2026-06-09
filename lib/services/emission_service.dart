@@ -1,110 +1,70 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class EmissionService {
-
-  final FirebaseFirestore _db =
-      FirebaseFirestore.instance;
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   // Criar emissão
 
   Future<void> addEmission({
-
     required double energia,
     required String combustivel,
     required double quantidadeCombustivel,
     required double producao,
     required double residuos,
-
   }) async {
+    User? user = FirebaseAuth.instance.currentUser;
 
-    await _db
-        .collection("emissions")
-        .add({
+    await FirebaseFirestore.instance.collection("emissions").add({
+      "userId": user!.uid,
 
       "energia": energia,
 
-      "combustivel":
-      combustivel,
+      "combustivel": combustivel,
 
-      "quantidadeCombustivel":
-      quantidadeCombustivel,
+      "quantidadeCombustivel": quantidadeCombustivel,
 
-      "producao":
-      producao,
+      "producao": producao,
 
-      "residuos":
-      residuos,
-
-      "createdAt":
-      Timestamp.now(),
-
+      "residuos": residuos,
     });
-
   }
 
   // Atualizar emissão
 
   Future<void> updateEmission({
-
     required String id,
     required double energia,
     required String combustivel,
     required double quantidadeCombustivel,
     required double producao,
     required double residuos,
-
   }) async {
+    await _db.collection("emissions").doc(id).update({
+      "energia": energia,
 
-    await _db
-        .collection("emissions")
-        .doc(id)
-        .update({
+      "combustivel": combustivel,
 
-      "energia":
-      energia,
+      "quantidadeCombustivel": quantidadeCombustivel,
 
-      "combustivel":
-      combustivel,
+      "producao": producao,
 
-      "quantidadeCombustivel":
-      quantidadeCombustivel,
-
-      "producao":
-      producao,
-
-      "residuos":
-      residuos,
-
+      "residuos": residuos,
     });
-
   }
 
   // Excluir emissão
 
-  Future<void> deleteEmission(
-      String id
-      ) async {
-
-    await _db
-        .collection("emissions")
-        .doc(id)
-        .delete();
-
+  Future<void> deleteEmission(String id) async {
+    await _db.collection("emissions").doc(id).delete();
   }
 
   // Listar emissões em tempo real
 
-  Stream<QuerySnapshot>
-  getEmissions(){
-
+  Stream<QuerySnapshot> getEmissions() {
     return _db
         .collection("emissions")
-        .orderBy(
-          "createdAt",
-          descending: true,
-        )
+        .orderBy("createdAt", descending: true)
         .snapshots();
-
   }
-
 }

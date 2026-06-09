@@ -1,47 +1,27 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-
-import '../../services/emission_service.dart';
 
 class EditEmissionScreen extends StatefulWidget {
 
-  final String id;
-
-  final double energia;
-  final String combustivel;
-  final double quantidadeCombustivel;
-  final double producao;
-  final double residuos;
+  final String documentId;
 
   const EditEmissionScreen({
 
     super.key,
-
-    required this.id,
-    required this.energia,
-    required this.combustivel,
-    required this.quantidadeCombustivel,
-    required this.producao,
-    required this.residuos,
+    required this.documentId,
 
   });
 
   @override
-  State<EditEmissionScreen>
-      createState() =>
+  State<EditEmissionScreen> createState() =>
       _EditEmissionScreenState();
 
 }
 
 class _EditEmissionScreenState
-    extends State<EditEmissionScreen> {
+    extends State<EditEmissionScreen>{
 
   final energiaController =
-      TextEditingController();
-
-  final combustivelController =
-      TextEditingController();
-
-  final quantidadeController =
       TextEditingController();
 
   final producaoController =
@@ -50,42 +30,95 @@ class _EditEmissionScreenState
   final residuosController =
       TextEditingController();
 
-  final EmissionService
-      emissionService =
-      EmissionService();
+  final combustivelController =
+      TextEditingController();
+
+  final litrosController =
+      TextEditingController();
 
   @override
-  void initState() {
+  void initState(){
 
     super.initState();
 
+    carregarDados();
+
+  }
+
+  Future<void> carregarDados() async {
+
+    var doc =
+    await FirebaseFirestore.instance
+        .collection("emissions")
+        .doc(widget.documentId)
+        .get();
+
+    var data = doc.data();
+
     energiaController.text =
-        widget.energia.toString();
+        data?["energia"].toString() ?? "";
 
     combustivelController.text =
-        widget.combustivel;
+        data?["combustivel"] ?? "";
 
-    quantidadeController.text =
-        widget.quantidadeCombustivel.toString();
+    litrosController.text =
+        data?["quantidadeCombustivel"]
+            .toString() ?? "";
 
     producaoController.text =
-        widget.producao.toString();
+        data?["producao"]
+            .toString() ?? "";
 
     residuosController.text =
-        widget.residuos.toString();
+        data?["residuos"]
+            .toString() ?? "";
+
+    setState(() {});
+
+  }
+
+  Future<void> salvar() async {
+
+    await FirebaseFirestore.instance
+        .collection("emissions")
+        .doc(widget.documentId)
+        .update({
+
+      "energia":
+      double.parse(
+          energiaController.text),
+
+      "combustivel":
+      combustivelController.text,
+
+      "quantidadeCombustivel":
+      double.parse(
+          litrosController.text),
+
+      "producao":
+      double.parse(
+          producaoController.text),
+
+      "residuos":
+      double.parse(
+          residuosController.text),
+
+    });
+
+    Navigator.pop(context);
 
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context){
 
     return Scaffold(
 
       appBar: AppBar(
 
-        title: const Text(
-          "Editar Emissão",
-        ),
+        title:
+        const Text(
+            "Editar emissão"),
 
       ),
 
@@ -96,7 +129,7 @@ class _EditEmissionScreenState
 
         child: Column(
 
-          children: [
+          children:[
 
             TextField(
 
@@ -112,18 +145,12 @@ class _EditEmissionScreenState
                 labelText:
                 "Energia",
 
-                suffixText:
-                "kWh",
-
-                border:
-                OutlineInputBorder(),
-
               ),
 
             ),
 
             const SizedBox(
-              height:20,
+              height:15,
             ),
 
             TextField(
@@ -137,21 +164,18 @@ class _EditEmissionScreenState
                 labelText:
                 "Combustível",
 
-                border:
-                OutlineInputBorder(),
-
               ),
 
             ),
 
             const SizedBox(
-              height:20,
+              height:15,
             ),
 
             TextField(
 
               controller:
-              quantidadeController,
+              litrosController,
 
               keyboardType:
               TextInputType.number,
@@ -160,20 +184,14 @@ class _EditEmissionScreenState
               const InputDecoration(
 
                 labelText:
-                "Quantidade",
-
-                suffixText:
-                "L",
-
-                border:
-                OutlineInputBorder(),
+                "Quantidade combustível",
 
               ),
 
             ),
 
             const SizedBox(
-              height:20,
+              height:15,
             ),
 
             TextField(
@@ -190,18 +208,12 @@ class _EditEmissionScreenState
                 labelText:
                 "Produção",
 
-                suffixText:
-                "un.",
-
-                border:
-                OutlineInputBorder(),
-
               ),
 
             ),
 
             const SizedBox(
-              height:20,
+              height:15,
             ),
 
             TextField(
@@ -218,18 +230,12 @@ class _EditEmissionScreenState
                 labelText:
                 "Resíduos",
 
-                suffixText:
-                "kg",
-
-                border:
-                OutlineInputBorder(),
-
               ),
 
             ),
 
             const SizedBox(
-              height:30,
+              height:25,
             ),
 
             SizedBox(
@@ -237,71 +243,19 @@ class _EditEmissionScreenState
               width:
               double.infinity,
 
-              child: ElevatedButton(
+              child:
+              ElevatedButton(
 
-                onPressed: () async {
+                onPressed:
+                salvar,
 
-                  try{
-
-                    await emissionService
-                        .updateEmission(
-
-                      id:
-                      widget.id,
-
-                      energia:
-                      double.parse(
-                          energiaController.text),
-
-                      combustivel:
-                      combustivelController.text,
-
-                      quantidadeCombustivel:
-                      double.parse(
-                          quantidadeController.text),
-
-                      producao:
-                      double.parse(
-                          producaoController.text),
-
-                      residuos:
-                      double.parse(
-                          residuosController.text),
-
-                    );
-
-                    Navigator.pop(
-                        context);
-
-                  }
-
-                  catch(e){
-
-                    ScaffoldMessenger.of(
-                        context)
-                        .showSnackBar(
-
-                      const SnackBar(
-
-                        content: Text(
-                          "Erro ao atualizar dados",
-                        ),
-
-                      ),
-
-                    );
-
-                  }
-
-                },
-
-                child: const Text(
-                  "Salvar alterações",
-                ),
+                child:
+                const Text(
+                    "Salvar"),
 
               ),
 
-            )
+            ),
 
           ],
 
