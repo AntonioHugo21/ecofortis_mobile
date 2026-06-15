@@ -5,7 +5,6 @@ import '../../services/calculation_service.dart';
 import 'result_screen.dart';
 
 class RegisterDataScreen extends StatefulWidget {
-
   const RegisterDataScreen({
     super.key,
   });
@@ -13,16 +12,11 @@ class RegisterDataScreen extends StatefulWidget {
   @override
   State<RegisterDataScreen> createState() =>
       _RegisterDataScreenState();
-
 }
 
 class _RegisterDataScreenState
     extends State<RegisterDataScreen> {
-
   final energiaController =
-      TextEditingController();
-
-  final combustivelController =
       TextEditingController();
 
   final quantidadeCombustivelController =
@@ -34,6 +28,10 @@ class _RegisterDataScreenState
   final residuosController =
       TextEditingController();
 
+  // Dropdown combustível
+  String combustivelSelecionado =
+      "Diesel";
+
   final EmissionService
       emissionService =
       EmissionService();
@@ -44,296 +42,241 @@ class _RegisterDataScreenState
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-
       appBar: AppBar(
-
         title: const Text(
           "Registrar Emissões",
         ),
-
       ),
-
       body: SingleChildScrollView(
-
         padding:
-        const EdgeInsets.all(20),
-
+            const EdgeInsets.all(20),
         child: Column(
-
           children: [
-
             TextField(
-
               controller:
-              energiaController,
-
+                  energiaController,
               keyboardType:
-              TextInputType.number,
-
+                  TextInputType.number,
               decoration:
-              const InputDecoration(
-
+                  const InputDecoration(
                 labelText:
-                "Consumo de energia",
-
+                    "Consumo de energia",
                 suffixText:
-                "kWh",
-
+                    "kWh",
                 border:
-                OutlineInputBorder(),
-
+                    OutlineInputBorder(),
               ),
-
             ),
 
             const SizedBox(
-              height:20,
+              height: 20,
             ),
 
-            TextField(
-
-              controller:
-              combustivelController,
-
+            // Campo Combustível atualizado
+            DropdownButtonFormField<String>(
+              value:
+                  combustivelSelecionado,
               decoration:
-              const InputDecoration(
-
+                  const InputDecoration(
                 labelText:
-                "Combustível",
-
-                hintText:
-                "Diesel, Gasolina...",
-
+                    "Combustível",
                 border:
-                OutlineInputBorder(),
-
+                    OutlineInputBorder(),
               ),
-
+              items: const [
+                DropdownMenuItem(
+                  value: "Diesel",
+                  child:
+                      Text("Diesel"),
+                ),
+                DropdownMenuItem(
+                  value:
+                      "Gasolina",
+                  child: Text(
+                      "Gasolina"),
+                ),
+                DropdownMenuItem(
+                  value:
+                      "Gás Natural",
+                  child: Text(
+                      "Gás Natural"),
+                ),
+                DropdownMenuItem(
+                  value: "GLP",
+                  child:
+                      Text("GLP"),
+                ),
+                DropdownMenuItem(
+                  value:
+                      "Energia Elétrica",
+                  child: Text(
+                      "Energia Elétrica"),
+                ),
+              ],
+              onChanged: (value) {
+                setState(() {
+                  combustivelSelecionado =
+                      value!;
+                });
+              },
             ),
 
             const SizedBox(
-              height:20,
+              height: 20,
             ),
 
             TextField(
-
               controller:
-              quantidadeCombustivelController,
-
+                  quantidadeCombustivelController,
               keyboardType:
-              TextInputType.number,
-
+                  TextInputType.number,
               decoration:
-              const InputDecoration(
-
+                  const InputDecoration(
                 labelText:
-                "Quantidade de combustível",
-
+                    "Quantidade de combustível",
                 suffixText:
-                "L",
-
+                    "L",
                 border:
-                OutlineInputBorder(),
-
+                    OutlineInputBorder(),
               ),
-
             ),
 
             const SizedBox(
-              height:20,
+              height: 20,
             ),
 
             TextField(
-
               controller:
-              producaoController,
-
+                  producaoController,
               keyboardType:
-              TextInputType.number,
-
+                  TextInputType.number,
               decoration:
-              const InputDecoration(
-
+                  const InputDecoration(
                 labelText:
-                "Produção mensal",
-
+                    "Produção mensal",
                 suffixText:
-                "un.",
-
+                    "un.",
                 border:
-                OutlineInputBorder(),
-
+                    OutlineInputBorder(),
               ),
-
             ),
 
             const SizedBox(
-              height:20,
+              height: 20,
             ),
 
             TextField(
-
               controller:
-              residuosController,
-
+                  residuosController,
               keyboardType:
-              TextInputType.number,
-
+                  TextInputType.number,
               decoration:
-              const InputDecoration(
-
+                  const InputDecoration(
                 labelText:
-                "Resíduos gerados",
-
+                    "Resíduos gerados",
                 suffixText:
-                "kg",
-
+                    "kg",
                 border:
-                OutlineInputBorder(),
-
+                    OutlineInputBorder(),
               ),
-
             ),
 
             const SizedBox(
-              height:30,
+              height: 30,
             ),
 
             SizedBox(
-
               width:
-              double.infinity,
-
+                  double.infinity,
               child: ElevatedButton(
-
                 onPressed: () async {
-
                   try {
-
                     double energia =
-                    double.parse(
-                        energiaController.text);
+                        double.parse(
+                            energiaController
+                                .text);
 
                     String combustivel =
-                        combustivelController.text;
+                        combustivelSelecionado;
 
                     double litros =
-                    double.parse(
-                        quantidadeCombustivelController.text);
+                        double.parse(
+                            quantidadeCombustivelController
+                                .text);
 
                     double producao =
-                    double.parse(
-                        producaoController.text);
+                        double.parse(
+                            producaoController
+                                .text);
 
                     double residuos =
-                    double.parse(
-                        residuosController.text);
+                        double.parse(
+                            residuosController
+                                .text);
 
                     // Salva no Firestore
-
                     await emissionService
                         .addEmission(
-
                       energia:
-                      energia,
-
+                          energia,
                       combustivel:
-                      combustivel,
-
+                          combustivel,
                       quantidadeCombustivel:
-                      litros,
-
+                          litros,
                       producao:
-                      producao,
-
+                          producao,
                       residuos:
-                      residuos,
-
+                          residuos,
                     );
 
-                    // Calcula CO₂
-
+                    // Calcula CO2
                     double resultado =
-                    calculationService
-                        .totalCO2(
-
+                        calculationService
+                            .totalCO2(
                       energia:
-                      energia,
-
+                          energia,
                       litros:
-                      litros,
-
+                          litros,
                       combustivel:
-                      combustivel,
-
+                          combustivel,
                       producao:
-                      producao,
-
+                          producao,
                       residuos:
-                      residuos,
-
+                          residuos,
                     );
 
-                    // Navega para resultado
-
+                    // Navega
                     Navigator.push(
-
                       context,
-
                       MaterialPageRoute(
-
-                        builder:(_)=>
+                        builder: (_) =>
                             ResultScreen(
-
-                              totalCO2:
+                          totalCO2:
                               resultado,
-
-                            ),
-
+                        ),
                       ),
-
                     );
-
-                  }
-
-                  catch(e){
-
+                  } catch (e) {
                     ScaffoldMessenger.of(
-                        context)
+                            context)
                         .showSnackBar(
-
                       const SnackBar(
-
                         content: Text(
                           "Preencha os campos corretamente",
                         ),
-
                       ),
-
                     );
-
                   }
-
                 },
-
                 child: const Text(
                   "Calcular Emissões",
                 ),
-
               ),
-
             )
-
           ],
-
         ),
-
       ),
-
     );
-
   }
-
 }
